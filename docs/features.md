@@ -15,6 +15,7 @@ repo-tools features refresh                 # in the branch's tree: merge the tr
 repo-tools features finish <tab>            # the open branches
 repo-tools features finish widget           # merge, verify, land; stop at a refusal
 repo-tools features finish widget --dry-run # the would: lines; nothing changes
+repo-tools features help                    # the git under each subcommand
 ```
 
 | subcommand              | what it does                                                     |
@@ -27,10 +28,13 @@ repo-tools features finish widget --dry-run # the would: lines; nothing changes
 | `verify [branch]`       | runs the verify commands in the merge tree, marks the state      |
 | `land <branch>`         | fast-forwards the trunk, tags, pushes, parks the tree, deletes   |
 | `finish <branch>`       | merge, then verify, then land, stopping at the first refusal     |
+| `help`                  | prints the git commands under each subcommand, as pseudo code    |
 
 Bare `repo-tools features` prints the workflow and exits 0: the loop
 above, the roles of the standing trees, where each command runs, the
-steps between the commands, and the fix lane. Read it first; section 2
+steps between the commands, and the fix lane. `features help` is the
+layer under it: the git commands each subcommand runs, in the role
+names of the config. Read it first; section 2
 below is the same ground at length. A subcommand without its required
 argument prints its own short reference — the usage, the arguments, the
 defaults, the refusals — and exits non-zero.

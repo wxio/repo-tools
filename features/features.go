@@ -9,6 +9,7 @@
 //	repo-tools features verify [branch]
 //	repo-tools features land <branch>
 //	repo-tools features finish <branch>
+//	repo-tools features help
 //
 // The host repository describes itself in one checked-in file at its
 // root, .repo-tools-features.json; see Config. The commands find the
@@ -74,6 +75,7 @@ const loop = `The feature loop, in the order a feature moves:
   verify [branch]           run the verify checks there; the second stage
   land <branch>             fast-forward the trunk, tag, push, park, delete
   finish <branch>           merge, verify and land; stop at the first refusal
+  help                      print the git commands under each subcommand
 
 The trees stand; the branches move through them. One tree has one role,
 and an implementation tree holds one feature at a time:

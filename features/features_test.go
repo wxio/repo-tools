@@ -33,7 +33,7 @@ func TestBareCommandPrintsTheWorkflow(t *testing.T) {
 	// Every subcommand, so the printed list cannot drift from the family.
 	for _, name := range []string{
 		"new", "attach", "scenario", "refresh",
-		"merge", "verify", "land", "finish",
+		"merge", "verify", "land", "finish", "help",
 	} {
 		if !strings.Contains(got, "\n  "+name) {
 			t.Errorf("the loop does not name the subcommand %s", name)
@@ -59,6 +59,58 @@ func TestBareCommandPrintsTheWorkflow(t *testing.T) {
 
 	// It is terminal help, and two blocks are aligned by hand. A line
 	// that wraps breaks the alignment it was padded for.
+	for _, line := range strings.Split(got, "\n") {
+		if len(line) > 80 {
+			t.Errorf("a line of %d columns: %q", len(line), line)
+		}
+	}
+}
+
+// TestHelpPrintsTheGit holds features help to the git under every
+// subcommand: each name with its own block, the git commands a reader
+// checks the engine against, and no line past a terminal's width.
+func TestHelpPrintsTheGit(t *testing.T) {
+	var (
+		out bytes.Buffer
+		c   = &HelpCmd{
+			out: &out,
+		}
+		got string
+		err error
+	)
+	if err = c.Run(); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	got = out.String()
+
+	// Every subcommand heads its own block.
+	for _, name := range []string{
+		"new", "attach", "scenario", "refresh",
+		"merge", "verify", "land", "finish",
+	} {
+		if !strings.Contains(got, "\n"+name+" ") {
+			t.Errorf("help has no block for the subcommand %s", name)
+		}
+	}
+
+	// The git that defines each stage, so the text cannot drift from
+	// the engine silently.
+	for _, want := range []string{
+		"pull --ff-only origin",
+		"merge --no-edit",
+		"merge-tree --write-tree",
+		"merge --no-ff --no-commit",
+		"merge --ff-only",
+		"push --atomic origin",
+		"branch -d",
+		ConfigName,
+		"--dry-run",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("help does not carry %q", want)
+		}
+	}
+
 	for _, line := range strings.Split(got, "\n") {
 		if len(line) > 80 {
 			t.Errorf("a line of %d columns: %q", len(line), line)

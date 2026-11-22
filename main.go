@@ -94,7 +94,9 @@ func init() {
 		AddCommand(opts.New(features.NewLandCmd()).Name("land").
 			Summary("Fast-forward the trunk, tag, push, park, delete; the third stage.")).
 		AddCommand(opts.New(features.NewFinishCmd()).Name("finish").
-			Summary("Merge, verify and land, stopping at the first refusal.")))
+			Summary("Merge, verify and land, stopping at the first refusal.")).
+		AddCommand(opts.New(features.NewHelpCmd()).Name("help").
+			Summary("Print the git commands under each subcommand.")))
 
 	builder.AddCommand(opts.New(&struct{}{}).Name("tmux").
 		Summary("Make, attach to or kill a tmux session; <tab> lists the sessions.").
