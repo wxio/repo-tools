@@ -15,18 +15,18 @@ import (
 // newReference is what a call without the name prints.
 const newReference = `repo-tools features new <name> [--dry-run]
 
-Reserve the next feature number on the trunk, from any tree. It works
-in the trunk's checkout: it pulls the trunk, writes the prd.md stub,
-the README row and the todo scenario, then commits and pushes.
+Reserve the next feature number on the spec branch, from any tree. It
+works in the spec tree: it pulls the spec branch, writes the prd.md
+stub, the README row and the todo scenario, then commits and pushes.
 
   <name>     the feature, in kebab-case. The number is the highest in
              the features directory plus one, padded to three digits.
   --dry-run  print each step prefixed would:; change nothing. It does
              not pull, so the number can be one behind origin.
 
-It refuses: a name that is not kebab-case; no worktree on the trunk; a
-trunk checkout with changes; a feature or a branch that exists; a
-refused push, which undoes the commit.
+It refuses: a name that is not kebab-case; no worktree on the spec
+branch; a spec checkout with changes; a feature or a branch that
+exists; a refused push, which undoes the commit.
 `
 
 // NewCmd is the command line of features new.
@@ -46,13 +46,13 @@ func NewNewCmd() *NewCmd {
 	}
 }
 
-// Run reserves the next feature number on the trunk.
+// Run reserves the next feature number on the spec branch.
 func (c *NewCmd) Run() error {
 	const cmd = "new"
 	var (
 		cfg      *Config
 		name     string
-		mt       string
+		st       string
 		feature  string
 		row      string
 		scenario string
@@ -70,21 +70,21 @@ func (c *NewCmd) Run() error {
 	if cfg, err = Load(c.dir); err != nil {
 		return refuse(c.out, cmd, "%v", err)
 	}
-	if mt, err = trunkTree(cfg, cfg.Root); err != nil {
+	if st, err = branchTree(cfg.Root, cfg.Spec); err != nil {
 		return refuse(c.out, cmd, "%v", err)
 	}
-	if clean, err = isClean(mt); err != nil {
+	if clean, err = isClean(st); err != nil {
 		return refuse(c.out, cmd, "%v", err)
 	}
 	if !clean {
-		return refuse(c.out, cmd, "the %s checkout %s has changes; commit or stash them first", cfg.Trunk, mt)
+		return refuse(c.out, cmd, "the %s checkout %s has changes; commit or stash them first", cfg.Spec, st)
 	}
 	if c.DryRun {
-		wouldGit(c.out, mt, "pull", "-q", "--ff-only", "origin", cfg.Trunk)
-	} else if err = gitRun(c.out, mt, "pull", "-q", "--ff-only", "origin", cfg.Trunk); err != nil {
-		return refuse(c.out, cmd, "the pull of %s from origin failed", cfg.Trunk)
+		wouldGit(c.out, st, "pull", "-q", "--ff-only", "origin", cfg.Spec)
+	} else if err = gitRun(c.out, st, "pull", "-q", "--ff-only", "origin", cfg.Spec); err != nil {
+		return refuse(c.out, cmd, "the pull of %s from origin failed", cfg.Spec)
 	}
-	if feature, err = nextFeature(cfg, mt, name); err != nil {
+	if feature, err = nextFeature(cfg, st, name); err != nil {
 		return refuse(c.out, cmd, "%v", err)
 	}
 	if branchExists(cfg.Root, name) {
@@ -95,41 +95,41 @@ func (c *NewCmd) Run() error {
 	msg = "features/" + feature + ": reserve the number"
 
 	if c.DryRun {
-		wouldf(c.out, "mkdir %s, and write its prd.md stub", filepath.Join(mt, cfg.FeaturesDir, feature))
+		wouldf(c.out, "mkdir %s, and write its prd.md stub", filepath.Join(st, cfg.FeaturesDir, feature))
 		wouldf(c.out, "add the row %s to %s", row, cfg.FeaturesReadme)
 		wouldf(c.out, "write %s as a todo scenario", scenario)
-		wouldf(c.out, "git -C %s commit -m %q", mt, msg)
-		wouldGit(c.out, mt, "push", "origin", cfg.Trunk)
+		wouldf(c.out, "git -C %s commit -m %q", st, msg)
+		wouldGit(c.out, st, "push", "origin", cfg.Spec)
 		fmt.Fprintf(c.out, "features new: then the next command is: repo-tools features attach %s\n", name)
 		return nil
 	}
 
-	if err = os.MkdirAll(filepath.Join(mt, cfg.FeaturesDir, feature), 0o755); err != nil {
+	if err = os.MkdirAll(filepath.Join(st, cfg.FeaturesDir, feature), 0o755); err != nil {
 		return refuse(c.out, cmd, "%v", err)
 	}
-	if err = os.WriteFile(filepath.Join(mt, cfg.FeaturesDir, feature, "prd.md"),
+	if err = os.WriteFile(filepath.Join(st, cfg.FeaturesDir, feature, "prd.md"),
 		fmt.Appendf(nil, "# %s\n\nStatus: the number is reserved. Nothing is written yet.\n", name),
 		0o644); err != nil {
 		return refuse(c.out, cmd, "%v", err)
 	}
-	if err = addReadmeRow(cfg, mt, row); err != nil {
+	if err = addReadmeRow(cfg, st, row); err != nil {
 		return refuse(c.out, cmd, "%v", err)
 	}
-	if _, err = writeScenario(cfg, mt, name); err != nil {
+	if _, err = writeScenario(cfg, st, name); err != nil {
 		return refuse(c.out, cmd, "%v", err)
 	}
-	if err = gitRun(c.out, mt, "add",
+	if err = gitRun(c.out, st, "add",
 		slashPath(cfg.FeaturesDir, feature, "prd.md"), cfg.FeaturesReadme, scenario); err != nil {
 		return refuse(c.out, cmd, "git add failed")
 	}
-	if err = gitRun(c.out, mt, "commit", "-q", "-m", msg); err != nil {
+	if err = gitRun(c.out, st, "commit", "-q", "-m", msg); err != nil {
 		return refuse(c.out, cmd, "a commit hook refused the commit; fix the file it names")
 	}
-	if err = gitRun(c.out, mt, "push", "-q", "origin", cfg.Trunk); err != nil {
-		gitRun(c.out, mt, "reset", "-q", "--keep", "HEAD~1")
+	if err = gitRun(c.out, st, "push", "-q", "origin", cfg.Spec); err != nil {
+		gitRun(c.out, st, "reset", "-q", "--keep", "HEAD~1")
 		return refuse(c.out, cmd, "the push was refused, and the commit is undone; run features new again for the next number")
 	}
-	fmt.Fprintf(c.out, "features new: the number %s is reserved on %s and pushed\n", feature, cfg.Trunk)
+	fmt.Fprintf(c.out, "features new: the number %s is reserved on %s and pushed\n", feature, cfg.Spec)
 	fmt.Fprintf(c.out, "features new: the next command is: repo-tools features attach %s\n", name)
 	return nil
 }

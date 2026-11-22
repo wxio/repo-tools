@@ -85,8 +85,8 @@ func testConfig() *Config {
 }
 
 // fixture is one repository under t.TempDir(): the trunk's checkout at
-// host/, the spec branch, two features on the trunk, and the standing
-// worktrees host-alpha and host-beta.
+// host/, the spec branch, two features on both branches, and the
+// standing worktrees host-alpha and host-beta.
 type fixture struct {
 	root  string // the trunk's checkout
 	alpha string

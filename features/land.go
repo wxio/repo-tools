@@ -105,7 +105,7 @@ func (c *LandCmd) Run() error {
 	if tagExists(cfg.Root, tag) {
 		return refuse(c.out, cmd, "the tag %s exists", tag)
 	}
-	if mt, err = trunkTree(cfg, cfg.Root); err != nil {
+	if mt, err = branchTree(cfg.Root, cfg.Trunk); err != nil {
 		return refuse(c.out, cmd, "%v", err)
 	}
 	if clean, err = isClean(mt); err != nil {

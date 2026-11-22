@@ -67,7 +67,7 @@ func NewFeaturesCmd() *FeaturesCmd {
 // the subcommand list still does not know which tree to stand in.
 const loop = `The feature loop, in the order a feature moves:
 
-  new <name>                reserve the next feature number on the trunk
+  new <name>                reserve the next feature number on the spec
   attach <name|nnn> [tree]  place the feature on a free implementation tree
   scenario <name>           write a todo scenario in the current tree
   refresh                   merge the trunk into the branch; run the branch gate
@@ -80,8 +80,8 @@ const loop = `The feature loop, in the order a feature moves:
 The trees stand; the branches move through them. One tree has one role,
 and an implementation tree holds one feature at a time:
 
-  the trunk's checkout    the trunk      reserve a number; land moves it
-  the spec tree           the spec       the PRD, the plan, the docs
+  the trunk's checkout    the trunk      land moves it
+  the spec tree           the spec       a new number, the PRD, the docs
   an implementation tree  the feature's  one feature, attach to land
   the merge tree          detached       the finish only; do not edit
 

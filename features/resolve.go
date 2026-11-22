@@ -19,9 +19,9 @@ type resolved struct {
 	start  string
 }
 
-// resolveFeature resolves <name or nnn> on the trunk: the directory
-// <featuresDir>/<nnn>-<name> is reserved there by new. A name with the
-// fix prefix has no directory and no number.
+// resolveFeature resolves <name or nnn> on the spec branch: the
+// directory <featuresDir>/<nnn>-<name> is reserved there by new. A name
+// with the fix prefix has no directory and no number.
 func resolveFeature(cfg *Config, arg string) (resolved, error) {
 	var (
 		lines   string
@@ -39,7 +39,11 @@ func resolveFeature(cfg *Config, arg string) (resolved, error) {
 			start:  cfg.Trunk,
 		}, nil
 	}
-	if lines, err = gitOut(cfg.Root, "ls-tree", "--name-only", cfg.Trunk, cfg.FeaturesDir+"/"); err != nil {
+	if !branchExists(cfg.Root, cfg.Spec) {
+		return resolved{}, fmt.Errorf("there is no %s branch; a feature branch starts at %s's tip",
+			cfg.Spec, cfg.Spec)
+	}
+	if lines, err = gitOut(cfg.Root, "ls-tree", "--name-only", cfg.Spec, cfg.FeaturesDir+"/"); err != nil {
 		return resolved{}, err
 	}
 	for _, line := range strings.Split(lines, "\n") {
@@ -58,15 +62,11 @@ func resolveFeature(cfg *Config, arg string) (resolved, error) {
 	}
 	if len(matches) == 0 {
 		return resolved{}, fmt.Errorf("no feature directory matches %s on %s; a fix skips it as %s<descr>",
-			arg, cfg.Trunk, cfg.FixPrefix)
+			arg, cfg.Spec, cfg.FixPrefix)
 	}
 	if len(matches) > 1 {
 		return resolved{}, fmt.Errorf("%s matches more than one feature: %s",
 			arg, strings.Join(matches, " "))
-	}
-	if !branchExists(cfg.Root, cfg.Spec) {
-		return resolved{}, fmt.Errorf("there is no %s branch; a feature branch starts at %s's tip",
-			cfg.Spec, cfg.Spec)
 	}
 	return resolved{
 		number: matches[0][:3],

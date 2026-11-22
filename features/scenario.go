@@ -11,8 +11,8 @@ import (
 const scenarioReference = `repo-tools features scenario <name> [--dry-run]
 
 Write the feature's scenario as a todo, in the current tree. new writes
-one in the trunk's checkout; run this by hand for a feature older than
-new, or for a second scenario.
+one in the spec tree; run this by hand for a feature older than new,
+or for a second scenario.
 
   <name>     the feature, in kebab-case. The scenario's path comes from
              the configured template.

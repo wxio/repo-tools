@@ -19,19 +19,19 @@ tree. "git -C <dir>" says in which tree a command runs. Every mutating
 subcommand takes --dry-run: the would: lines, the refusal checks, and
 no change.
 
-new <name> — reserve the next number, in the trunk's checkout
+new <name> — reserve the next number, in the spec tree
 
-  git -C <trunk tree> pull --ff-only origin <trunk>
+  git -C <spec tree> pull --ff-only origin <spec>
   # write the feature stub, the readme row and the todo scenario
-  git -C <trunk tree> add <those paths>
-  git -C <trunk tree> commit -m "features/<nnn>-<name>: reserve the number"
-  git -C <trunk tree> push origin <trunk>
+  git -C <spec tree> add <those paths>
+  git -C <spec tree> commit -m "features/<nnn>-<name>: reserve the number"
+  git -C <spec tree> push origin <spec>
   # a refused push: git reset --keep HEAD~1, then run new again
 
 attach <name|nnn> [tree] — place the feature on a tree
 
-  # resolve the feature on the trunk; take the named tree, or the
-  # first free implementation tree (free: on its own branch, clean)
+  # resolve the feature on the spec branch; take the named tree, or
+  # the first free implementation tree (free: on its own branch, clean)
   git branch <name> <spec>      # only when the branch is missing;
                                 # a fix-<descr> branch starts at the trunk
   git -C <tree> switch <name>

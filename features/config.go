@@ -22,7 +22,8 @@ type Config struct {
 	// Trunk is the branch the features land on, such as "main".
 	Trunk string `json:"trunk"`
 
-	// Spec is the branch a feature branch starts at.
+	// Spec is the branch a feature branch starts at, and the branch
+	// new reserves a feature number on.
 	Spec string `json:"spec"`
 
 	// Implementation names the standing implementation trees, in the

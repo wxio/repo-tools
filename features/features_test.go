@@ -231,14 +231,55 @@ func TestResolveFeatureRefusals(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "no feature directory matches seven") {
 		t.Fatalf("error %v; want the no-match refusal", err)
 	}
-	// Two directories with one number: the number is ambiguous.
+	// Two directories with one number: the number is ambiguous. The
+	// directories must be on the spec branch, where resolve reads.
 	writeT(t, f.root, "docs/features/077-a/prd.md", "# a\n")
 	writeT(t, f.root, "docs/features/077-b/prd.md", "# b\n")
 	gitT(t, f.root, "add", "docs/features")
 	gitT(t, f.root, "commit", "-q", "-m", "two 077")
+	gitT(t, f.root, "branch", "-f", "plan", "main")
 	if _, err = resolveFeature(f.cfg, "77"); err == nil ||
 		!strings.Contains(err.Error(), "matches more than one feature") {
 		t.Fatalf("error %v; want the ambiguity refusal", err)
+	}
+}
+
+func TestNewDryRunReservesOnTheSpecBranch(t *testing.T) {
+	var (
+		f    = newFixture(t)
+		out  strings.Builder
+		spec = filepath.Join(filepath.Dir(f.root), "host-spec")
+		cmd  = &NewCmd{
+			DryRun: true,
+			Names: []string{
+				"widget",
+			},
+			out: &out,
+			dir: f.root,
+		}
+		err error
+	)
+	// Without a worktree on the spec branch, new refuses.
+	if err = cmd.Run(); err == nil ||
+		!strings.Contains(out.String(), "no worktree has plan checked out") {
+		t.Fatalf("new without a spec tree: err %v\n%s", err, out.String())
+	}
+	gitT(t, f.root, "worktree", "add", "-q", spec, "plan")
+	out.Reset()
+	if err = cmd.Run(); err != nil {
+		t.Fatalf("new --dry-run: %v\n%s", err, out.String())
+	}
+	for _, w := range []string{
+		"would: mkdir " + filepath.Join(spec, "docs/features/065-widget"),
+		"would: git -C " + spec + " push origin plan",
+	} {
+		if !strings.Contains(out.String(), w) {
+			t.Fatalf("output misses %q:\n%s", w, out.String())
+		}
+	}
+	// The dry run changed nothing in the spec tree.
+	if _, err = os.Stat(filepath.Join(spec, "docs/features/065-widget")); err == nil {
+		t.Fatal("the dry run made the feature directory")
 	}
 }
 

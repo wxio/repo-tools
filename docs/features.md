@@ -8,7 +8,7 @@ tab-complete.
 repo-tools --install                        # the shell completion, once
 
 repo-tools features                         # the workflow: the loop, the trees, the steps
-repo-tools features new widget              # reserve the next number on the trunk
+repo-tools features new widget              # reserve the next number on the spec branch
 repo-tools features attach <tab>            # the features, then the open branches
 repo-tools features attach widget <tab>     # the implementation trees, free first
 repo-tools features refresh                 # in the branch's tree: merge the trunk, gate
@@ -20,7 +20,7 @@ repo-tools features help                    # the git under each subcommand
 
 | subcommand              | what it does                                                     |
 |-------------------------|------------------------------------------------------------------|
-| `new <name>`            | reserves the next number on the trunk, commits it, pushes        |
+| `new <name>`            | reserves the next number on the spec branch, commits it, pushes  |
 | `attach <name/nnn> [t]` | branch, checkout on a free tree, the env pair, the tmux line     |
 | `scenario <name>`       | writes the feature's todo scenario in the current tree           |
 | `refresh`               | merges the local trunk into the branch, runs the branch gate     |
@@ -71,7 +71,7 @@ key, is a refusal that names the file and the key.
 | key              | what it is                                                       |
 |------------------|------------------------------------------------------------------|
 | `trunk`          | the branch the features land on                                  |
-| `spec`           | the branch a feature branch starts at; a fix starts at the trunk |
+| `spec`           | the branch `new` reserves on and a feature branch starts at      |
 | `implementation` | the standing trees, in the order `attach` picks a free one       |
 | `merge`          | the merge tree's name                                            |
 | `featuresDir`    | one directory per feature, `<nnn>-<name>`                        |
@@ -104,8 +104,8 @@ the roles; `git worktree list` finds the trees.
 
 | tree                   | its branch    | who works there                    |
 |------------------------|---------------|------------------------------------|
-| the trunk's checkout   | the trunk     | reserve a number; `land` moves it  |
-| the spec tree          | the spec      | the PRD, the plan, the docs        |
+| the trunk's checkout   | the trunk     | `land` moves it                    |
+| the spec tree          | the spec      | a new number, the PRD, the docs    |
 | an implementation tree | the feature's | one feature, `attach` to `land`    |
 | the merge tree         | detached      | the finish only; do not edit there |
 
@@ -136,12 +136,13 @@ repo-tools features finish fix-<descr> --no-scenario "<reason>"
 
 ## 3. The loop
 
-1. `new <name>` reserves the next number in the trunk's checkout: the
+1. `new <name>` reserves the next number in the spec tree: the
    `prd.md` stub, the README row, the todo scenario, one commit, one
    push. A refused push undoes the commit; run `new` again.
-2. `attach <name or nnn> [tree]` resolves the feature on the trunk,
-   creates the branch when it is missing — at the spec branch's tip
-   for a feature, at the trunk for a `fix-*` — checks it out on a free
+2. `attach <name or nnn> [tree]` resolves the feature on the spec
+   branch, creates the branch when it is missing — at the spec
+   branch's tip for a feature, at the trunk for a `fix-*` — checks it
+   out on a free
    implementation tree, and writes the pair into the tree's `envFile`,
    replacing its own two lines only. Free means parked on its namesake
    branch, with no change to a tracked file.
@@ -181,7 +182,7 @@ opts v1.8.0 completes every positional argument as a file name, so
 `main` answers the shell first, through `internal/argcomplete`:
 
 - `attach <tab>` lists each feature's name and number, from the
-  features directory on the trunk, then the open branches.
+  features directory on the spec branch, then the open branches.
 - `attach <feature> <tab>` lists the implementation trees, the free
   ones first. This is the second positional argument;
   `argcomplete.ArgsCompleter` carries the position.
@@ -210,13 +211,13 @@ opts v1.8.0 completes every positional argument as a file name, so
 
 ## 7. A worked example
 
-A repository `work` with the trees `work`, `work-alpha`, `work-beta`
-and `work-merge` beside each other, the trunk `main` and the spec
-branch `plan`:
+A repository `work` with the trees `work`, `work-plan`, `work-alpha`,
+`work-beta` and `work-merge` beside each other, the trunk `main` and
+the spec branch `plan`:
 
 ```sh
 cd work
-repo-tools features new widget            # reserves 042-widget, pushes main
+repo-tools features new widget            # reserves 042-widget, pushes plan
 repo-tools features attach widget         # widget on work-alpha, the pair written
 cd ../work-alpha                          # work, commit, repeat
 repo-tools features refresh               # merge main in, run the branch gate

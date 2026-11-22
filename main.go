@@ -80,7 +80,7 @@ func init() {
 	builder.AddCommand(opts.New(features.NewFeaturesCmd()).Name("features").
 		Summary("The feature loop over the standing worktrees; bare, it prints the loop.").
 		AddCommand(opts.New(features.NewNewCmd()).Name("new").
-			Summary("Reserve the next feature number on the trunk, and push it.")).
+			Summary("Reserve the next feature number on the spec branch, and push it.")).
 		AddCommand(opts.New(features.NewAttachCmd()).Name("attach").
 			Summary("Place a feature on a free implementation tree.")).
 		AddCommand(opts.New(features.NewScenarioCmd()).Name("scenario").

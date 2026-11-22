@@ -138,19 +138,19 @@ func treeOfRole(dir, role string) (string, error) {
 	return "", nil
 }
 
-// trunkTree is the working tree of the trunk's checkout. The recorded
+// branchTree is the working tree of the branch's checkout. The recorded
 // worktree path can be the git dir when the repository is a submodule,
 // so the path resolves through rev-parse.
-func trunkTree(cfg *Config, dir string) (string, error) {
+func branchTree(dir, branch string) (string, error) {
 	var (
 		p   string
 		err error
 	)
-	if p, err = treeOfBranch(dir, cfg.Trunk); err != nil {
+	if p, err = treeOfBranch(dir, branch); err != nil {
 		return "", err
 	}
 	if p == "" {
-		return "", fmt.Errorf("no worktree has %s checked out", cfg.Trunk)
+		return "", fmt.Errorf("no worktree has %s checked out", branch)
 	}
 	return gitOut(p, "rev-parse", "--show-toplevel")
 }
