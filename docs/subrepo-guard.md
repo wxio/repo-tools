@@ -55,10 +55,17 @@ the boundary rule must not see them.
 
 ## The match
 
-`--forbid` is a substring match, and the case does not matter: `acme`
-finds `Acme`, `acmeWidget` and `"acme/go"`. A line that holds two words
-is reported once for each, because taking one out does not take the
-other out.
+`--forbid` matches a whole word, as `grep -w` does, and the case does
+not matter. `acme` finds `Acme`, `acme-widget` and `"acme/go"`, and
+does not find `valueFromAcme` or `acme2`. A letter, a digit and an
+underscore continue a word; a hyphen, a slash and a dot end one. A
+line that holds two words is reported once for each, because taking
+one out does not take the other out.
+
+**A whole word is the only rule a repository can obey.** A forbidden
+word is a project's name, and a name is a word. An identifier that
+spells one inside a longer word belongs to whoever wrote the
+interface, and no repository can rename it to get a commit through.
 
 The guard reads each staged file **from the index**, which is what the
 commit holds, not from the working tree. A deletion is skipped: a file

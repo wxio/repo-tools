@@ -212,7 +212,7 @@ func scan(p string, blob []byte, forbid []string) []hit {
 	for i, line := range strings.Split(string(blob), "\n") {
 		var lower = strings.ToLower(line)
 		for _, w := range forbid {
-			if !strings.Contains(lower, strings.ToLower(w)) {
+			if !holdsWord(lower, strings.ToLower(w)) {
 				continue
 			}
 			hits = append(hits, hit{
@@ -224,6 +224,58 @@ func scan(p string, blob []byte, forbid []string) []hit {
 		}
 	}
 	return hits
+}
+
+// holdsWord reports whether line holds word as a whole word. Both are lower
+// case already.
+//
+// This is `grep -w`, and it is the difference between a check that can be
+// obeyed and one that cannot. A forbidden word is a project's name, and a
+// name is a word: `acme` is one in `the acme page`, in `"acme/go"` and in
+// `acme-widget`, and is not one in `valueFromState` or in `placement`. An
+// identifier that merely spells a name inside a longer word belongs to
+// whoever wrote the interface, and no repository can rename it to pass a
+// commit hook.
+func holdsWord(line, word string) bool {
+	var at int
+	for {
+		var i = strings.Index(line[at:], word)
+		if i < 0 {
+			return false
+		}
+		i += at
+		if !wordRune(before(line, i)) && !wordRune(after(line, i+len(word))) {
+			return true
+		}
+		at = i + 1
+	}
+}
+
+// before returns the byte before i, and 0 at the start of the line.
+func before(line string, i int) byte {
+	if i == 0 {
+		return 0
+	}
+	return line[i-1]
+}
+
+// after returns the byte at i, and 0 at the end of the line.
+func after(line string, i int) byte {
+	if i >= len(line) {
+		return 0
+	}
+	return line[i]
+}
+
+// wordRune reports whether b continues a word: a letter, a digit or an
+// underscore, as `grep -w` has it. A hyphen and a slash do not, so
+// `acme-widget` and `"acme/go"` both hold the word `acme`.
+func wordRune(b byte) bool {
+	return b == '_' ||
+		(b >= '0' && b <= '9') ||
+		(b >= 'a' && b <= 'z') ||
+		(b >= 'A' && b <= 'Z') ||
+		b >= 0x80
 }
 
 // trim shortens a line to what fits one report row, and takes the leading
