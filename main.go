@@ -2,10 +2,12 @@
 // itself. Each program is a subcommand, in a package of its own:
 //
 //	repo-tools md-table-fmt -n $(git ls-files '*.md')
+//	repo-tools artifacts --pages pages.txt --out dist/artifacts
 //	repo-tools plan-report --dir docs/features --file-match '^plan\.md$'
 //	repo-tools prompt-history-record < hook.json
 //	repo-tools prompt-history-meta -root /path/to/repo
 //	repo-tools prompt-history-guard
+//	repo-tools subrepo-guard --forbid acme --exclude .prompts
 //	repo-tools notify < hook.json
 //	repo-tools tmux attach <session>
 //	repo-tools features attach <feature> [tree]
@@ -25,6 +27,7 @@ import (
 	"os"
 
 	"github.com/jpillora/opts"
+	"github.com/wxio/repo-tools/artifacts"
 	"github.com/wxio/repo-tools/features"
 	"github.com/wxio/repo-tools/internal/argcomplete"
 	"github.com/wxio/repo-tools/internal/exitcode"
@@ -34,6 +37,7 @@ import (
 	"github.com/wxio/repo-tools/prompthistoryguard"
 	"github.com/wxio/repo-tools/prompthistorymeta"
 	"github.com/wxio/repo-tools/prompthistoryrecord"
+	"github.com/wxio/repo-tools/subrepoguard"
 	"github.com/wxio/repo-tools/tmux"
 )
 
@@ -62,6 +66,9 @@ func init() {
 	builder.AddCommand(opts.New(mdtablefmt.NewMdTableFmtCmd()).Name("md-table-fmt").
 		Summary("Align the tables in Markdown files."))
 
+	builder.AddCommand(opts.New(artifacts.NewArtifactsCmd()).Name("artifacts").
+		Summary("Build one stand-alone HTML file per Markdown page, and an index of them."))
+
 	builder.AddCommand(opts.New(planreport.NewPlanReportCmd()).Name("plan-report").
 		Summary("Count the open and done tasks of the Markdown files under a directory, per feature."))
 
@@ -73,6 +80,9 @@ func init() {
 
 	builder.AddCommand(opts.New(prompthistoryguard.NewPromptHistoryGuardCmd()).Name("prompt-history-guard").
 		Summary("The prek hook: keep .prompts/ and .prompt-history/ in commits of their own."))
+
+	builder.AddCommand(opts.New(subrepoguard.NewSubrepoGuardCmd()).Name("subrepo-guard").
+		Summary("The prek hook: keep a commit on one side of a subrepo, and a word out of it."))
 
 	builder.AddCommand(opts.New(notify.NewNotifyCmd()).Name("notify").
 		Summary("The Claude Code hook: turn the end of a turn into a chat message."))

@@ -2,7 +2,7 @@
 
 The small programs a repository runs on itself: a Markdown
 table formatter and a prompt-history recorder for Claude Code. One
-binary, `repo-tools`, with eight subcommands. Four libraries. One
+binary, `repo-tools`, with ten subcommands. Four libraries. One
 dependency outside the Go standard library: `github.com/jpillora/opts`,
 which parses the command line.
 
@@ -13,10 +13,12 @@ and get the same hooks.
 | subcommand              | what it does                                                        |
 |-------------------------|---------------------------------------------------------------------|
 | `md-table-fmt`          | aligns the tables of a `.md` file, so it reads in the raw file      |
+| `artifacts`             | builds one stand-alone HTML file per Markdown page, and an index    |
 | `plan-report`           | counts the open and done tasks of a feature tree, one row each      |
 | `prompt-history-record` | the Claude Code `Stop` hook: writes an entry per turn and per agent |
 | `prompt-history-meta`   | rebuilds `.prompt-history/meta-info.csv` from the entries on disk   |
 | `prompt-history-guard`  | the prek hook: keeps `.prompts/` in commits of its own              |
+| `subrepo-guard`         | the prek hook: keeps a commit on one side of a subrepo              |
 | `notify`                | the Claude Code `Stop` hook: posts a one-line message to Slack      |
 | `tmux`                  | `new`, `attach` and `kill-session`; `<tab>` lists the sessions      |
 | `features`              | a feature branch's loop over the worktrees; `<tab>` lists each arg  |

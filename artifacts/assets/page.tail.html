@@ -1,0 +1,116 @@
+</script>
+<script>
+// A renderer for the subset the pages under docs/ use: headings,
+// fenced code, tables, lists, block quotes, paragraphs, and inline
+// code, bold and links.
+//
+// **The markdown above is the repository's own file, verbatim.** The
+// build is a concatenation, so an artifact cannot drift from its
+// source: rebuild it and it is the page again, character for
+// character. It also means a reader who views the source reads the
+// markdown.
+//
+// A link to another page of the repository is drawn as plain text: the
+// target is not beside the artifact, and a dead link reads worse than
+// none. A link to a URL stays a link.
+(function () {
+  const src = document.getElementById('source').textContent;
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+  function inline(s) {
+    return esc(s)
+      .replace(/`([^`]+)`/g, (_, c) => `<code>${c}</code>`)
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text, href) =>
+        /^https?:/.test(href) ? `<a href="${href}">${text}</a>` : `${text}`);
+  }
+
+  const lines = src.split('\n');
+  const out = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+
+    // A fenced code block, kept verbatim.
+    if (/^```/.test(line)) {
+      const body = [];
+      i += 1;
+      while (i < lines.length && !/^```/.test(lines[i])) { body.push(lines[i]); i += 1; }
+      i += 1;
+      out.push(`<pre><code>${esc(body.join('\n'))}</code></pre>`);
+      continue;
+    }
+
+    // A table: a header row, a rule, then the body.
+    if (/^\|/.test(line) && /^\|[-\s|:]+\|$/.test(lines[i + 1] || '')) {
+      const cells = (r) => r.split('|').slice(1, -1).map((c) => c.trim());
+      const head = cells(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && /^\|/.test(lines[i])) { rows.push(cells(lines[i])); i += 1; }
+      out.push(
+        '<table><thead><tr>' +
+        head.map((c) => `<th>${inline(c)}</th>`).join('') +
+        '</tr></thead><tbody>' +
+        rows.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('') +
+        '</tbody></table>'
+      );
+      continue;
+    }
+
+    let m;
+    if ((m = line.match(/^(#{1,4})\s+(.*)$/))) {
+      out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`);
+      i += 1;
+      continue;
+    }
+
+    // A list, with a continuation line joined onto its item.
+    if (/^\s*[-*]\s+/.test(line) || /^\s*\d+\.\s+/.test(line)) {
+      const ordered = /^\s*\d+\.\s+/.test(line);
+      const items = [];
+      while (
+        i < lines.length &&
+        (/^\s*[-*]\s+/.test(lines[i]) || /^\s*\d+\.\s+/.test(lines[i]) || /^\s{2,}\S/.test(lines[i]))
+      ) {
+        if (/^\s{2,}\S/.test(lines[i]) && items.length > 0) {
+          items[items.length - 1] += ' ' + lines[i].trim();
+        } else {
+          items.push(lines[i].replace(/^\s*(?:[-*]|\d+\.)\s+/, ''));
+        }
+        i += 1;
+      }
+      const tag = ordered ? 'ol' : 'ul';
+      out.push(`<${tag}>${items.map((t) => `<li>${inline(t)}</li>`).join('')}</${tag}>`);
+      continue;
+    }
+
+    if (/^>\s?/.test(line)) {
+      const body = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) { body.push(lines[i].replace(/^>\s?/, '')); i += 1; }
+      out.push(`<blockquote>${inline(body.join(' '))}</blockquote>`);
+      continue;
+    }
+
+    if (line.trim() === '') { i += 1; continue; }
+
+    // A paragraph: every line until the next blank one.
+    const para = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() !== '' &&
+      !/^(#|```|\||>|\s*[-*]\s|\s*\d+\.\s)/.test(lines[i])
+    ) {
+      para.push(lines[i]);
+      i += 1;
+    }
+    if (para.length > 0) out.push(`<p>${inline(para.join(' '))}</p>`);
+  }
+
+  document.getElementById('page').innerHTML = out.join('\n');
+  document.title = (src.match(/^#\s+(.*)$/m) || [, '{{TITLE}}'])[1];
+})();
+</script>
+</body>
+</html>

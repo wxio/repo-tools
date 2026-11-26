@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The artifacts</title>
+<style>
+  /* The listing at /artifacts/. task web:artifacts writes one row per
+     page of web/artifacts/pages.txt into it. */
+  :root {
+    --ink: #1a1a1a;
+    --dim: #5a5a5a;
+    --line: #d8d8d4;
+    --bg: #fdfdfc;
+    --accent: #1a5fb4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4rem;
+    max-width: 44rem;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+    text-align: left;
+  }
+  h1 { margin: 0 0 0.5rem; font-size: 1.7rem; }
+  .lead { margin: 0 0 2rem; max-width: 36rem; color: var(--dim); }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  li a { display: block; color: var(--accent); font-size: 1.05rem; }
+  li span {
+    display: block;
+    color: var(--dim);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+  }
+  footer { margin: 2.5rem 0 0; color: var(--dim); font-size: 0.9rem; }
+  code {
+    padding: 0.08em 0.32em;
+    background: #f3f3f0;
+    border-radius: 3px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.88em;
+  }
+</style>
+</head>
+<body>
+<h1>The artifacts</h1>
+<p class="lead">
+  A page of the repository's documentation, built into one file that
+  stands alone: it fetches nothing, so it reads from here, from a path,
+  or from a USB stick, and it prints.
+</p>
+<ul><!--rows--></ul>
+<footer>
+  <p>
+    Each file is this service's copy of a page under <code>docs/</code>,
+    which is the source. Add one with a line in
+    <code>web/artifacts/pages.txt</code>, then
+    <code>task web:artifacts</code>.
+  </p>
+</footer>
+</body>
+</html>

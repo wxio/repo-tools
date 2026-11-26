@@ -23,8 +23,10 @@ directory's table below.
 | page                                   | the tool                                      |
 |----------------------------------------|-----------------------------------------------|
 | [md-table-fmt.md](md-table-fmt.md)     | aligns the tables of a Markdown file          |
+| [artifacts.md](artifacts.md)           | builds a stand-alone HTML file per page       |
 | [plan-report.md](plan-report.md)       | counts the open and done tasks per feature    |
 | [prompt-history.md](prompt-history.md) | records a Claude Code session, and polices it |
+| [subrepo-guard.md](subrepo-guard.md)   | keeps a commit on one side of a subrepo       |
 | [tmux.md](tmux.md)                     | makes, attaches to or kills a tmux session    |
 | [features.md](features.md)             | drives a feature branch across the worktrees  |
 | [go-style.md](go-style.md)             | the Go conventions, shared with the consumers |
