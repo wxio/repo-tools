@@ -50,9 +50,10 @@ func (a *AttachArgs) CompleteArgs(prior []string, user string) []string {
 }
 
 // featureCandidates lists what attach's first argument takes: each
-// feature directory's name and number, then the open branches. The
-// directories come from the spec branch, through ls-tree, as attach
-// resolves them, so a stale checkout hides nothing.
+// feature directory's name, its number and its own <nnn>-<name>, which
+// is the branch attach makes, then the open branches. The directories
+// come from the spec branch, through ls-tree, as attach resolves them,
+// so a stale checkout hides nothing.
 func featureCandidates(cfg *Config) []string {
 	var (
 		seen  = map[string]bool{}
@@ -72,6 +73,7 @@ func featureCandidates(cfg *Config) []string {
 			if base = path.Base(line); featureDir.MatchString(base) {
 				add(base[4:])
 				add(base[:3])
+				add(base)
 			}
 		}
 	}

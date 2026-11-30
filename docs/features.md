@@ -21,7 +21,7 @@ repo-tools features help                    # the git under each subcommand
 | subcommand              | what it does                                                     |
 |-------------------------|------------------------------------------------------------------|
 | `new <name>`            | reserves the next number on the spec branch, commits it, pushes  |
-| `attach <name/nnn> [t]` | branch, checkout on a free tree, the env pair, the tmux line     |
+| `attach <name/nnn> [t]` | the `<nnn>-<name>` branch, a free tree, the env pair, the tmux   |
 | `scenario <name>`       | writes the feature's todo scenario in the current tree           |
 | `refresh`               | merges the local trunk into the branch, runs the branch gate     |
 | `merge <branch>`        | resets the merge tree to the trunk, merges the branch, `--no-ff` |
@@ -146,9 +146,12 @@ repo-tools features finish fix-<descr> --no-scenario "<reason>"
    implementation tree, and writes the pair into the tree's `envFile`,
    replacing its own two lines only. Free means parked on its namesake
    branch, with no change to a tracked file.
+   **The branch is the feature directory's name, `<nnn>-<name>`**, so
+   the number travels with the branch and `git branch` is the roadmap.
+   The argument is the name, the number, or that same `<nnn>-<name>`.
 3. `refresh`, in the branch's tree, merges the local trunk into the
    branch, then runs the `branchGate` commands. It does not fetch. It
-   prints `scenario: todo <branch>` as a warning when the branch
+   prints `scenario: todo <name>` as a warning when the branch
    changes `scenarioWatch` and the scenario has no steps.
 4. `merge <branch>` resets the merge tree to the local trunk and
    merges the branch there, `--no-ff`, with the message of
@@ -181,8 +184,9 @@ a dry merge records no state, so their own dry runs would refuse.
 opts v1.8.0 completes every positional argument as a file name, so
 `main` answers the shell first, through `internal/argcomplete`:
 
-- `attach <tab>` lists each feature's name and number, from the
-  features directory on the spec branch, then the open branches.
+- `attach <tab>` lists each feature's name, its number and its own
+  `<nnn>-<name>`, from the features directory on the spec branch, then
+  the open branches.
 - `attach <feature> <tab>` lists the implementation trees, the free
   ones first. This is the second positional argument;
   `argcomplete.ArgsCompleter` carries the position.
@@ -194,6 +198,14 @@ opts v1.8.0 completes every positional argument as a file name, so
 
 ## 6. Gotchas
 
+- **The branch carries the number; the pair and the scenario do not.**
+  The branch is `<nnn>-<name>`, `envNumber` is `<nnn>`, `envName` is
+  `<name>`, and the scenario file is `<name>`. The commands strip the
+  number from the branch before they read either one.
+- **A branch made before this still works.** A branch with no `<nnn>-`
+  prefix is its own feature name, so `refresh`, `merge`, `verify` and
+  `land` take it as they always did, and `attach` takes it rather than
+  making a second branch beside it.
 - **The pair check runs in an implementation tree only.** `refresh`
   refuses when the tree's pair names another feature than the branch.
   The spec tree and the trunk's checkout carry no pair, so the check
@@ -218,13 +230,20 @@ the spec branch `plan`:
 ```sh
 cd work
 repo-tools features new widget            # reserves 042-widget, pushes plan
-repo-tools features attach widget         # widget on work-alpha, the pair written
+repo-tools features attach widget         # 042-widget on work-alpha, the pair written
 cd ../work-alpha                          # work, commit, repeat
 repo-tools features refresh               # merge main in, run the branch gate
-repo-tools features finish widget         # merge, verify, land; tag merged/widget-YYYYMMDD
+repo-tools features finish 042-widget     # merge, verify, land; tag merged/042-widget-<date>
 ```
 
 ## 8. Experiences
+
+**2026-11-27.** `attach` names the branch `<nnn>-<name>`, not `<name>`.
+A branch name alone did not say which feature it was, so `git branch`
+and a tmux session list both needed a second look-up. The number is
+the one thing that orders the features, so it goes in the name. The
+pair and the scenario keep the name alone, and the commands strip the
+number from the branch before they use either.
 
 **2026-11-19.** Written, with the loop checked end to end on a
 fixture repository with a bare origin: new, attach, refresh, the

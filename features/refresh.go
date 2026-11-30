@@ -28,9 +28,10 @@ func NewRefreshCmd() *RefreshCmd {
 }
 
 // Run merges the local trunk into the branch, then runs the branch
-// gate. It does not fetch origin. It prints `scenario: todo <branch>`
+// gate. It does not fetch origin. It prints `scenario: todo <name>`
 // when the branch changes the watched directory and its scenario has no
-// steps; that line is a warning here, and merge's refusal.
+// steps; that line is a warning here, and merge's refusal. The name is
+// the feature's, which names the scenario file, not the branch's.
 func (c *RefreshCmd) Run() error {
 	const cmd = "refresh"
 	var (
@@ -54,9 +55,12 @@ func (c *RefreshCmd) Run() error {
 	// The pair and the branch are two records of one fact. Only an
 	// implementation tree carries a pair: the spec tree and the trunk's
 	// checkout have none, so the check runs nowhere else.
+	// The pair carries the name alone, and the branch carries the
+	// number before it, so the number comes off before they are
+	// compared.
 	if roleOf(cfg.Implementation, cfg.Root) != "" {
 		pairName = envPairValue(filepath.Join(cfg.Root, cfg.EnvFile), cfg.EnvName)
-		if pairName != "" && pairName != branch {
+		if pairName != "" && pairName != featureName(branch) {
 			return refuse(c.out, cmd, "the branch is %s, and %s is %s; this tree is attached to another feature",
 				branch, cfg.EnvName, pairName)
 		}
@@ -107,12 +111,13 @@ func (c *RefreshCmd) Run() error {
 }
 
 // printScenarioTodo prints the scenario warning when the branch needs
-// steps, and reports whether it did.
+// steps, and reports whether it did. It names the scenario, which the
+// feature names, not the branch.
 func (c *RefreshCmd) printScenarioTodo(cfg *Config, branch string) bool {
 	var todo, err = scenarioIsTodo(cfg, branch, "HEAD")
 	if err != nil || !todo {
 		return false
 	}
-	fmt.Fprintf(c.out, "scenario: todo %s\n", branch)
+	fmt.Fprintf(c.out, "scenario: todo %s\n", featureName(branch))
 	return true
 }

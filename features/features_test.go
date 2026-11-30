@@ -201,13 +201,15 @@ func TestResolveFeature(t *testing.T) {
 			arg    string
 			number string
 			name   string
+			branch string
 			start  string
 		}{
-			{arg: "64", number: "064", name: "two", start: "plan"},
-			{arg: "064", number: "064", name: "two", start: "plan"},
-			{arg: "1", number: "001", name: "one", start: "plan"},
-			{arg: "two", number: "064", name: "two", start: "plan"},
-			{arg: "fix-typo", number: "fix", name: "fix-typo", start: "main"},
+			{arg: "64", number: "064", name: "two", branch: "064-two", start: "plan"},
+			{arg: "064", number: "064", name: "two", branch: "064-two", start: "plan"},
+			{arg: "1", number: "001", name: "one", branch: "001-one", start: "plan"},
+			{arg: "two", number: "064", name: "two", branch: "064-two", start: "plan"},
+			{arg: "064-two", number: "064", name: "two", branch: "064-two", start: "plan"},
+			{arg: "fix-typo", number: "fix", name: "fix-typo", branch: "fix-typo", start: "main"},
 		}
 	)
 	for _, tc := range cases {
@@ -216,10 +218,30 @@ func TestResolveFeature(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if r.number != tc.number || r.name != tc.name || r.start != tc.start {
-				t.Fatalf("resolveFeature(%q) = %+v, want %s %s %s", tc.arg, r, tc.number, tc.name, tc.start)
+			if r.number != tc.number || r.name != tc.name ||
+				r.branch != tc.branch || r.start != tc.start {
+				t.Fatalf("resolveFeature(%q) = %+v, want %s %s %s %s",
+					tc.arg, r, tc.number, tc.name, tc.branch, tc.start)
 			}
 		})
+	}
+}
+
+// TestFeatureNameStripsTheNumber holds the one place the branch becomes
+// the feature's name again: the scenario file and the env pair carry
+// the name alone, and a branch with no number is its own name.
+func TestFeatureNameStripsTheNumber(t *testing.T) {
+	var cases = map[string]string{
+		"064-two":  "two",
+		"001-one":  "one",
+		"fix-typo": "fix-typo",
+		"two":      "two",
+		"12-short": "12-short",
+	}
+	for branch, want := range cases {
+		if got := featureName(branch); got != want {
+			t.Errorf("featureName(%q) = %q, want %q", branch, got, want)
+		}
 	}
 }
 
@@ -330,11 +352,11 @@ func TestAttachDryRun(t *testing.T) {
 		}
 		err  = cmd.Run()
 		want = []string{
-			"would: git -C " + f.root + " branch two plan",
-			"would: git -C " + f.alpha + " switch -q two",
+			"would: git -C " + f.root + " branch 064-two plan",
+			"would: git -C " + f.alpha + " switch -q 064-two",
 			"would: write export FEATURE_NO=064 and export FEATURE_NAME=two into " +
 				filepath.Join(f.alpha, ".envrc.local"),
-			"features attach: two is on " + f.alpha + " (the branch is new, at plan's tip); work in a tmux there:",
+			"features attach: 064-two is on " + f.alpha + " (the branch is new, at plan's tip); work in a tmux there:",
 		}
 	)
 	if err != nil {
@@ -346,7 +368,7 @@ func TestAttachDryRun(t *testing.T) {
 		}
 	}
 	// The dry run changed nothing: no branch, and alpha still parked.
-	if branchExists(f.root, "two") {
+	if branchExists(f.root, "064-two") {
 		t.Fatal("the dry run created the branch")
 	}
 	if b, _ := currentBranch(f.alpha); b != "alpha" {
@@ -371,8 +393,10 @@ func TestAttachWritesThePair(t *testing.T) {
 	if err != nil {
 		t.Fatalf("attach: %v\n%s", err, out.String())
 	}
-	if b, _ := currentBranch(f.beta); b != "two" {
-		t.Fatalf("beta is on %q, want two", b)
+	// The branch carries the number, and the pair carries the name and
+	// the number apart.
+	if b, _ := currentBranch(f.beta); b != "064-two" {
+		t.Fatalf("beta is on %q, want 064-two", b)
 	}
 	if v := envPairValue(filepath.Join(f.beta, ".envrc.local"), "FEATURE_NAME"); v != "two" {
 		t.Fatalf("FEATURE_NAME = %q, want two", v)
@@ -391,8 +415,36 @@ func TestAttachWritesThePair(t *testing.T) {
 	}).Run(); err != nil {
 		t.Fatalf("second attach: %v\n%s", err, out.String())
 	}
-	if !strings.Contains(out.String(), "two is attached to "+f.beta+" already") {
+	if !strings.Contains(out.String(), "064-two is attached to "+f.beta+" already") {
 		t.Fatalf("second attach did not say where:\n%s", out.String())
+	}
+}
+
+// TestAttachTakesABranchMadeBeforeTheNumber holds the one step back for
+// a branch that carries the name alone: attach takes it, and does not
+// make a second branch beside it.
+func TestAttachTakesABranchMadeBeforeTheNumber(t *testing.T) {
+	var (
+		f   = newFixture(t)
+		out strings.Builder
+		err error
+	)
+	gitT(t, f.root, "branch", "two", "plan")
+	if err = (&AttachCmd{
+		Args: []string{
+			"two",
+			"beta",
+		},
+		out: &out,
+		dir: f.root,
+	}).Run(); err != nil {
+		t.Fatalf("attach: %v\n%s", err, out.String())
+	}
+	if b, _ := currentBranch(f.beta); b != "two" {
+		t.Fatalf("beta is on %q, want the older branch two", b)
+	}
+	if branchExists(f.root, "064-two") {
+		t.Fatal("attach made a second branch beside the older one")
 	}
 }
 
@@ -454,7 +506,7 @@ func TestFeatureCandidates(t *testing.T) {
 	var f = newFixture(t)
 	gitT(t, f.root, "branch", "fix-typo")
 	var got = featureCandidates(f.cfg)
-	for _, w := range []string{"one", "001", "two", "064", "fix-typo"} {
+	for _, w := range []string{"one", "001", "001-one", "two", "064", "064-two", "fix-typo"} {
 		if !slices.Contains(got, w) {
 			t.Fatalf("candidates %q miss %q", got, w)
 		}
@@ -517,6 +569,29 @@ func TestRefreshPairCheckOnlyInImplementationTree(t *testing.T) {
 		t.Fatalf("refresh in the spec tree: %v\n%s", err, out.String())
 	}
 	if !strings.Contains(out.String(), "would: git -C "+spec+" merge --no-edit main") {
+		t.Fatalf("refresh's dry run:\n%s", out.String())
+	}
+}
+
+// TestRefreshPairCheckStripsTheNumber holds the pair check to the name:
+// the branch carries the number before the name, and the pair carries
+// the two apart, so the check compares the names.
+func TestRefreshPairCheckStripsTheNumber(t *testing.T) {
+	var (
+		f   = newFixture(t)
+		out strings.Builder
+		err error
+	)
+	gitT(t, f.alpha, "switch", "-q", "-c", "064-two", "plan")
+	writeT(t, f.alpha, ".envrc.local", "export FEATURE_NO=064\nexport FEATURE_NAME=two\n")
+	if err = (&RefreshCmd{
+		DryRun: true,
+		out:    &out,
+		dir:    f.alpha,
+	}).Run(); err != nil {
+		t.Fatalf("refresh on 064-two with the pair of two: %v\n%s", err, out.String())
+	}
+	if !strings.Contains(out.String(), "would: git -C "+f.alpha+" merge --no-edit main") {
 		t.Fatalf("refresh's dry run:\n%s", out.String())
 	}
 }

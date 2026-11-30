@@ -96,7 +96,8 @@ func (c *MergeCmd) Run() error {
 		return refuse(c.out, cmd, "%v", err)
 	}
 	if todo && c.NoScenario == "" {
-		return refuse(c.out, cmd, "scenario: todo %s; write its steps, or give --no-scenario \"<reason>\"", branch)
+		return refuse(c.out, cmd, "scenario: todo %s; write its steps, or give --no-scenario \"<reason>\"",
+			featureName(branch))
 	}
 	tag = mergeTagName(cfg, branch)
 	if tagExists(cfg.Root, tag) {

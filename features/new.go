@@ -16,7 +16,7 @@ import (
 const newReference = `repo-tools features new <name> [--dry-run]
 
 Reserve the next feature number on the spec branch, from any tree. It
-works in the spec tree: it pulls the spec branch, writes the prd.md
+works in the spec tree: it pulls the spec branch, writes the frd.md
 stub, the README row and the todo scenario, then commits and pushes.
 
   <name>     the feature, in kebab-case. The number is the highest in
@@ -87,15 +87,17 @@ func (c *NewCmd) Run() error {
 	if feature, err = nextFeature(cfg, st, name); err != nil {
 		return refuse(c.out, cmd, "%v", err)
 	}
-	if branchExists(cfg.Root, name) {
-		return refuse(c.out, cmd, "the branch %s exists", name)
+	// attach names the branch for the directory, so that is the name
+	// that must still be free.
+	if branchExists(cfg.Root, feature) {
+		return refuse(c.out, cmd, "the branch %s exists", feature)
 	}
 	row = expand(cfg.ReadmeRow, "{feature}", feature)
 	scenario = scenarioPath(cfg, name)
 	msg = "features/" + feature + ": reserve the number"
 
 	if c.DryRun {
-		wouldf(c.out, "mkdir %s, and write its prd.md stub", filepath.Join(st, cfg.FeaturesDir, feature))
+		wouldf(c.out, "mkdir %s, and write its frd.md stub", filepath.Join(st, cfg.FeaturesDir, feature))
 		wouldf(c.out, "add the row %s to %s", row, cfg.FeaturesReadme)
 		wouldf(c.out, "write %s as a todo scenario", scenario)
 		wouldf(c.out, "git -C %s commit -m %q", st, msg)
@@ -107,7 +109,7 @@ func (c *NewCmd) Run() error {
 	if err = os.MkdirAll(filepath.Join(st, cfg.FeaturesDir, feature), 0o755); err != nil {
 		return refuse(c.out, cmd, "%v", err)
 	}
-	if err = os.WriteFile(filepath.Join(st, cfg.FeaturesDir, feature, "prd.md"),
+	if err = os.WriteFile(filepath.Join(st, cfg.FeaturesDir, feature, "frd.md"),
 		fmt.Appendf(nil, "# %s\n\nStatus: the number is reserved. Nothing is written yet.\n", name),
 		0o644); err != nil {
 		return refuse(c.out, cmd, "%v", err)
@@ -119,7 +121,7 @@ func (c *NewCmd) Run() error {
 		return refuse(c.out, cmd, "%v", err)
 	}
 	if err = gitRun(c.out, st, "add",
-		slashPath(cfg.FeaturesDir, feature, "prd.md"), cfg.FeaturesReadme, scenario); err != nil {
+		slashPath(cfg.FeaturesDir, feature, "frd.md"), cfg.FeaturesReadme, scenario); err != nil {
 		return refuse(c.out, cmd, "git add failed")
 	}
 	if err = gitRun(c.out, st, "commit", "-q", "-m", msg); err != nil {

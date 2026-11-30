@@ -10,18 +10,21 @@ import (
 	"time"
 )
 
-// resolved is the feature an argument names: the number, the name, and
-// the branch the new branch starts at. A fix branch has the number
-// "fix" and starts at the trunk.
+// resolved is the feature an argument names: the number, the name, the
+// branch that carries it, and the branch the new branch starts at. The
+// branch is <nnn>-<name>, the feature directory's own name, so the
+// number travels with the branch. A fix branch has the number "fix",
+// takes the argument as its branch, and starts at the trunk.
 type resolved struct {
 	number string
 	name   string
+	branch string
 	start  string
 }
 
-// resolveFeature resolves <name or nnn> on the spec branch: the
-// directory <featuresDir>/<nnn>-<name> is reserved there by new. A name
-// with the fix prefix has no directory and no number.
+// resolveFeature resolves <name or nnn or nnn-name> on the spec branch:
+// the directory <featuresDir>/<nnn>-<name> is reserved there by new. A
+// name with the fix prefix has no directory and no number.
 func resolveFeature(cfg *Config, arg string) (resolved, error) {
 	var (
 		lines   string
@@ -36,6 +39,7 @@ func resolveFeature(cfg *Config, arg string) (resolved, error) {
 		return resolved{
 			number: "fix",
 			name:   arg,
+			branch: arg,
 			start:  cfg.Trunk,
 		}, nil
 	}
@@ -56,7 +60,7 @@ func resolveFeature(cfg *Config, arg string) (resolved, error) {
 			if strings.HasPrefix(base, fmt.Sprintf("%03d-", n)) {
 				matches = append(matches, base)
 			}
-		} else if base[4:] == arg {
+		} else if base[4:] == arg || base == arg {
 			matches = append(matches, base)
 		}
 	}
@@ -71,8 +75,21 @@ func resolveFeature(cfg *Config, arg string) (resolved, error) {
 	return resolved{
 		number: matches[0][:3],
 		name:   matches[0][4:],
+		branch: matches[0],
 		start:  cfg.Spec,
 	}, nil
+}
+
+// featureName is the feature's name inside a branch name. attach names
+// a feature's branch <nnn>-<name>, and the scenario and the env pair
+// carry the name alone. A branch with no number prefix is its own name,
+// so a fix branch, and a branch made before the number joined the name,
+// both still resolve.
+func featureName(branch string) string {
+	if featureDir.MatchString(branch) {
+		return branch[4:]
+	}
+	return branch
 }
 
 // freeTree is the path of the implementation tree of one role, and
@@ -140,7 +157,8 @@ func writeScenario(cfg *Config, base, name string) (string, error) {
 
 // scenarioIsTodo reports whether ref changes the watched directory
 // while the branch's scenario is absent, or still holds the todo
-// marker. The diff is against the trunk.
+// marker. The diff is against the trunk. The scenario is named for the
+// feature, not for the branch, so the number is stripped first.
 func scenarioIsTodo(cfg *Config, branch, ref string) (bool, error) {
 	var (
 		changed string
@@ -154,7 +172,7 @@ func scenarioIsTodo(cfg *Config, branch, ref string) (bool, error) {
 	if changed == "" {
 		return false, nil
 	}
-	if shown, err = gitOut(cfg.Root, "show", ref+":"+scenarioPath(cfg, branch)); err != nil {
+	if shown, err = gitOut(cfg.Root, "show", ref+":"+scenarioPath(cfg, featureName(branch))); err != nil {
 		return true, nil
 	}
 	return strings.Contains(shown, `"todo"`), nil

@@ -32,9 +32,10 @@ attach <name|nnn> [tree] — place the feature on a tree
 
   # resolve the feature on the spec branch; take the named tree, or
   # the first free implementation tree (free: on its own branch, clean)
-  git branch <name> <spec>      # only when the branch is missing;
-                                # a fix-<descr> branch starts at the trunk
-  git -C <tree> switch <name>
+  git branch <nnn>-<name> <spec>   # only when the branch is missing;
+                                   # a fix-<descr> starts at the trunk
+  git -C <tree> switch <nnn>-<name>
+  # the branch is the feature directory's name, so the number travels
   # rewrite the env pair in the tree's env file; print the tmux line
 
 scenario <name> — a todo scenario, in the current tree
