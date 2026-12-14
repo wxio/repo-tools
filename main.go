@@ -11,6 +11,7 @@
 //	repo-tools notify < hook.json
 //	repo-tools tmux attach <session>
 //	repo-tools features attach <feature> [tree]
+//	repo-tools prompt-loop --bugs .bugreports --workspace .
 //
 // `repo-tools <subcommand> --help` lists the flags of one subcommand. A
 // flag takes one dash or two: `-n` and `--n` are the same flag.
@@ -37,6 +38,7 @@ import (
 	"github.com/wxio/repo-tools/prompthistoryguard"
 	"github.com/wxio/repo-tools/prompthistorymeta"
 	"github.com/wxio/repo-tools/prompthistoryrecord"
+	"github.com/wxio/repo-tools/promptloop"
 	"github.com/wxio/repo-tools/subrepoguard"
 	"github.com/wxio/repo-tools/tmux"
 )
@@ -86,6 +88,9 @@ func init() {
 
 	builder.AddCommand(opts.New(notify.NewNotifyCmd()).Name("notify").
 		Summary("The Claude Code hook: turn the end of a turn into a chat message."))
+
+	builder.AddCommand(opts.New(promptloop.NewPromptLoopCmd()).Name("prompt-loop").
+		Summary("Watch a report prompt queue and run a coding agent in the matching worktree."))
 
 	builder.AddCommand(opts.New(features.NewFeaturesCmd()).Name("features").
 		Summary("The feature loop over the standing worktrees; bare, it prints the loop.").

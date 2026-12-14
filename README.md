@@ -2,7 +2,7 @@
 
 The small programs a repository runs on itself: a Markdown
 table formatter and a prompt-history recorder for Claude Code. One
-binary, `repo-tools`, with ten subcommands. Four libraries. One
+binary, `repo-tools`, with eleven subcommands. Four libraries. One
 dependency outside the Go standard library: `github.com/jpillora/opts`,
 which parses the command line.
 
@@ -22,6 +22,7 @@ and get the same hooks.
 | `notify`                | the Claude Code `Stop` hook: posts a one-line message to Slack      |
 | `tmux`                  | `new`, `attach` and `kill-session`; `<tab>` lists the sessions      |
 | `features`              | a feature branch's loop over the worktrees; `<tab>` lists each arg  |
+| `prompt-loop`           | watches a report queue and runs a coding agent per queued prompt    |
 
 Run one as `repo-tools <subcommand>`. Each one has a page in
 [docs/](docs/).

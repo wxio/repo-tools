@@ -29,4 +29,5 @@ directory's table below.
 | [subrepo-guard.md](subrepo-guard.md)   | keeps a commit on one side of a subrepo       |
 | [tmux.md](tmux.md)                     | makes, attaches to or kills a tmux session    |
 | [features.md](features.md)             | drives a feature branch across the worktrees  |
+| [prompt-loop.md](prompt-loop.md)       | watches a report queue and runs an agent      |
 | [go-style.md](go-style.md)             | the Go conventions, shared with the consumers |
