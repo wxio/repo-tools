@@ -8,8 +8,8 @@ import (
 // historyDir is the directory, under a repository's root, the entries are
 // written into. It sits beside the prompt output under one `.prompts`, so a
 // repository has one place for what a session produced rather than two
-// top-level directories to explain separately. prompt-history-guard already
-// keeps both halves of `.prompts` out of a commit of anything else.
+// top-level directories to explain separately. prompt-history-guard keeps
+// `.prompts/history` out of a commit of anything else.
 //
 // It was `.prompt-history` at the top level. A repository that still holds
 // one has to move it: nothing here reads the old path.

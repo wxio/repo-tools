@@ -142,7 +142,7 @@ This applies to every `.md` here, this file included.
 | `planreport/`            | `plan-report`: counts the open and done tasks per feature        |
 | `prompthistoryrecord/`   | `prompt-history-record`: the Claude Code `Stop` hook             |
 | `prompthistorymeta/`     | `prompt-history-meta`: rebuilds the prompt-history index         |
-| `prompthistoryguard/`    | `prompt-history-guard`: the prek hook over `.prompts/`           |
+| `prompthistoryguard/`    | `prompt-history-guard`: the prek hook over `.prompts/history/`   |
 | `subrepoguard/`          | `subrepo-guard`: the prek hook over a subrepo boundary           |
 | `tmux/`                  | `tmux new`, `attach` and `kill-session`, with session completion |
 | `features/`              | the feature loop: new, attach, refresh, merge, verify, land      |

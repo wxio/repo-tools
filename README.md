@@ -17,7 +17,7 @@ and get the same hooks.
 | `plan-report`           | counts the open and done tasks of a feature tree, one row each      |
 | `prompt-history-record` | the Claude Code `Stop` hook: writes an entry per turn and per agent |
 | `prompt-history-meta`   | rebuilds `.prompt-history/meta-info.csv` from the entries on disk   |
-| `prompt-history-guard`  | the prek hook: keeps `.prompts/` in commits of its own              |
+| `prompt-history-guard`  | the prek hook: keeps `.prompts/history/` in commits of its own      |
 | `subrepo-guard`         | the prek hook: keeps a commit on one side of a subrepo              |
 | `notify`                | the Claude Code `Stop` hook: posts a one-line message to Slack      |
 | `tmux`                  | `new`, `attach` and `kill-session`; `<tab>` lists the sessions      |

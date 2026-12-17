@@ -17,7 +17,7 @@ Three subcommands of `repo-tools`, and one library:
 |--------------------------|---------------------------------------------------------------------|
 | `prompt-history-record`  | the Claude Code `Stop` hook: writes an entry per turn and per agent |
 | `prompt-history-meta`    | rebuilds `.prompts/history/meta-info.csv` from the entries on disk  |
-| `prompt-history-guard`   | the prek hook: keeps `.prompts/` in commits of its own              |
+| `prompt-history-guard`   | the prek hook: keeps `.prompts/history/` in commits of its own      |
 | `internal/prompthistory` | the library behind the first two                                    |
 
 ## 1. What it writes
@@ -98,24 +98,24 @@ generated and reformatting them is noise.
 
 ## 4. The guard
 
-A commit holds the prompt records, or it holds everything else. It does
-not hold both.
+A commit holds the prompt transcripts, or it holds everything else. It
+does not hold both.
 
-The prompt records are every path under `.prompts/`: the transcripts in
-`.prompts/history/` and the replies in `.prompts/output/`. The guard also
-treats `.prompt-history/` as a record directory. The two record
-directories can share a commit.
+The prompt transcripts are every path under `.prompts/history/` and the
+legacy `.prompt-history/`. The two transcript directories can share a
+commit. Other paths under `.prompts/` — such as `.prompts/prompts/` and
+`.prompts/output/` — are not guarded and may commit with code.
 
-The guard takes the record paths back out of the index when the commit
-stages anything else. It refuses the commit if the mix is still there. It
-does not touch a commit of records alone.
+The guard takes the transcript paths back out of the index when the
+commit stages anything else. It refuses the commit if the mix is still
+there. It does not touch a commit of transcripts alone.
 
 By hand:
 
 ```sh
-git restore --staged .prompts
+git restore --staged .prompts/history
 git commit -m "the code"
-git add .prompts && git commit -m "the prompt records"
+git add .prompts/history && git commit -m "the prompt transcripts"
 ```
 
 ## 5. Gotchas

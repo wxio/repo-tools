@@ -34,31 +34,48 @@ func TestCheck(t *testing.T) {
 			mixed: false,
 		},
 		{
-			name: "replies only",
+			name: "history transcripts only",
 			paths: []string{
-				".prompts/output/20261018-1200__main__a.md",
+				".prompts/history/main/001-a.md",
+				".prompts/history/main/002-b.md",
 			},
 			mixed: false,
 		},
 		{
-			name: "transcripts and replies together",
+			name: "both transcript directories together",
 			paths: []string{
 				".prompt-history/main/001-a.md",
 				".prompts/history/main/001-a.md",
-				".prompts/output/20261018-1200__main__a.md",
 			},
 			mixed: false,
 		},
 		{
-			name: "replies mixed with code",
+			name: "replies and prompts log mixed with code",
 			paths: []string{
 				".prompts/output/20261018-1200__main__a.md",
+				".prompts/prompts/main.md",
+				"AGENTS.md",
+			},
+			mixed: false,
+		},
+		{
+			name: "history transcripts mixed with code",
+			paths: []string{
+				".prompts/history/main/001-a.md",
 				"AGENTS.md",
 			},
 			mixed: true,
 		},
 		{
-			name: "transcripts mixed with code",
+			name: "history transcripts mixed with replies",
+			paths: []string{
+				".prompts/history/main/001-a.md",
+				".prompts/output/20261018-1200__main__a.md",
+			},
+			mixed: true,
+		},
+		{
+			name: "legacy transcripts mixed with code",
 			paths: []string{
 				".prompt-history/main/001-a.md",
 				"flake.nix",
@@ -69,7 +86,7 @@ func TestCheck(t *testing.T) {
 			name: "a path that merely starts with the directory name",
 			paths: []string{
 				".prompt-historyrc",
-				".promptsrc",
+				".prompts/historyrc",
 				"flake.nix",
 			},
 			mixed: false,
@@ -89,10 +106,10 @@ func TestCheck(t *testing.T) {
 // A mixed report has to name both sides, or it does not explain itself.
 func TestCheckReportNamesBothSides(t *testing.T) {
 	var report = check([]string{
-		".prompt-history/main/001-a.md",
+		".prompts/history/main/001-a.md",
 		"flake.nix",
 	})
-	for _, want := range []string{".prompt-history/main/001-a.md", "flake.nix", "git restore --staged .prompt-history\n"} {
+	for _, want := range []string{".prompts/history/main/001-a.md", "flake.nix", "git restore --staged .prompts/history\n"} {
 		if !strings.Contains(report, want) {
 			t.Errorf("report does not mention %q:\n%s", want, report)
 		}
@@ -133,15 +150,16 @@ func TestPartition(t *testing.T) {
 	var records, other = partition([]string{
 		".prompt-history/main/001-a.md",
 		"flake.nix",
-		".prompt-history/meta-info.csv",
+		".prompts/history/meta-info.csv",
 		".prompts/output/20261018-1200__main__a.md",
+		".prompts/prompts/main.md",
 		".prompt-historyrc",
 	})
-	if len(records) != 3 {
-		t.Errorf("records = %q, want the 3 paths under %q", records, recordPrefixes)
+	if len(records) != 2 {
+		t.Errorf("records = %q, want the 2 paths under %q", records, recordPrefixes)
 	}
-	if len(other) != 2 {
-		t.Errorf("other = %q, want flake.nix and .prompt-historyrc", other)
+	if len(other) != 4 {
+		t.Errorf("other = %q, want flake.nix, .prompts/output/..., .prompts/prompts/... and .prompt-historyrc", other)
 	}
 }
 
@@ -156,18 +174,18 @@ func TestRecordDirs(t *testing.T) {
 		{
 			name: "one directory",
 			records: []string{
-				".prompts/output/a.md",
 				".prompts/history/main/001-a.md",
+				".prompts/history/meta-info.csv",
 			},
-			want: ".prompts",
+			want: ".prompts/history",
 		},
 		{
 			name: "both directories, in the order of recordPrefixes",
 			records: []string{
 				".prompt-history/main/001-a.md",
-				".prompts/output/a.md",
+				".prompts/history/main/001-a.md",
 			},
-			want: ".prompts .prompt-history",
+			want: ".prompts/history .prompt-history",
 		},
 	}
 

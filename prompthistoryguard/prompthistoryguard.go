@@ -1,26 +1,27 @@
 // Package prompthistoryguard is the prompt-history-guard subcommand. It keeps
-// the prompt records — everything under .prompts/, and the transcripts under
-// .prompt-history/ — in commits of their own.
+// the prompt transcripts — .prompts/history/ and the legacy .prompt-history/ —
+// in commits of their own.
 //
 // It runs as a local prek hook, before the commit is made, and does two things
 // in one pass over the index:
 //
-//   - it takes the records back out of the index when the commit being made
+//   - it takes the transcripts back out of the index when the commit being made
 //     holds anything else, so an ordinary `git add -A` followed by a commit of
-//     code records the code and leaves the records in the working tree, still
-//     there to stage afterwards;
+//     code records the code and leaves the transcripts in the working tree,
+//     still there to stage afterwards;
 //   - it refuses the commit when that mix is still there, which happens only
 //     when the first step failed.
 //
-// A commit that stages ONLY records is the genuine article and is left alone,
-// as is one that stages none. The two record directories may share a commit.
+// A commit that stages ONLY transcripts is the genuine article and is left
+// alone, as is one that stages none. The two transcript directories may share
+// a commit. Other paths under .prompts/ — such as .prompts/prompts/ and
+// .prompts/output/ — are not guarded and may commit with code.
 //
 // The transcripts are written by the Claude Code Stop hook,
-// prompt-history-record; .prompts/output/ holds a copy of each final reply.
-// They are a record of how the work was done, not part of it, so they belong
-// in commits of their own: `git log -- <path>` over the real tree then stays
-// readable, and a record commit can be dropped or rewritten without disturbing
-// any code change.
+// prompt-history-record. They are a record of how the work was done, not part
+// of it, so they belong in commits of their own: `git log -- <path>` over the
+// real tree then stays readable, and a transcript commit can be dropped or
+// rewritten without disturbing any code change.
 package prompthistoryguard
 
 import (
@@ -34,10 +35,10 @@ import (
 )
 
 // recordPrefixes are the directories that have to be committed alone.
-// .prompt-history/ is where prompt-history-record writes today; it stays
-// guarded until the transcripts move under .prompts/.
+// .prompts/history/ holds the transcripts today; .prompt-history/ is the
+// legacy path and stays guarded alongside it.
 var recordPrefixes = []string{
-	".prompts/",
+	".prompts/history/",
 	".prompt-history/",
 }
 
